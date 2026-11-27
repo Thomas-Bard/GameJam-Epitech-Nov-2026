@@ -1,4 +1,5 @@
 pub mod coords;
+pub mod eng_infos;
 pub mod engine;
 pub mod scene;
 pub mod sprite;

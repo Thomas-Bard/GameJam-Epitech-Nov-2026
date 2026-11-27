@@ -8,7 +8,7 @@ pub struct Sprite {
 }
 
 impl Sprite {
-    fn new(engine: &Engine, texture_id: u32, coords: TilemapCoord) -> Sprite {
+    pub fn new(engine: &Engine, texture_id: u32, coords: TilemapCoord) -> Sprite {
         Sprite {
             tex: engine.textures[texture_id as usize].weak_clone(),
             coord: coords,
