@@ -1,6 +1,6 @@
+use macroquad::texture::Texture2D;
 use std::boxed::Box;
 use std::collections::VecDeque;
-use macroquad::texture::Texture2D;
 
 use crate::types::scene;
 
@@ -14,6 +14,6 @@ impl Engine {
         return Self {
             scenes: VecDeque::new(),
             textures: Vec::new(),
-        }
+        };
     }
 }
