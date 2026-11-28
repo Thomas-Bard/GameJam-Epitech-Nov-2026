@@ -7,8 +7,12 @@ use engine::{
 use macroquad::prelude::*;
 pub(crate) mod language;
 
-pub(crate) struct RobotSceneLogic {}
-pub(crate) struct CodeSceneLogic {}
+
+pub(crate) struct RobotSceneLogic {
+}
+
+pub(crate) struct CodeSceneLogic {
+}
 
 impl SceneLogic for RobotSceneLogic {
     fn update(
@@ -26,8 +30,8 @@ impl SceneLogic for CodeSceneLogic {
         scene: &mut engine::types::scene::Scene,
     ) -> engine::types::scene_update::SceneUpdateReturn {
         _ = scene;
-        sleep(Duration::new(1, 0));
-        engine::types::scene_update::SceneUpdateReturn::Switch(0)
+        
+        engine::types::scene_update::SceneUpdateReturn::Switch(1)
     }
 }
 
@@ -77,8 +81,10 @@ async fn main() {
             height: 24,
         },
     );
-    let robot_scene_id = engine.new_scene(Box::from(RobotSceneLogic {}));
-    let coding_scene_id = engine.new_scene(Box::from(CodeSceneLogic {}));
+    let robot_scene_id = 0;
+    engine.new_scene(Box::from(RobotSceneLogic {}), 0);
+    let coding_scene_id = 1;
+    engine.new_scene(Box::from(CodeSceneLogic {}), 1);
     //let texture_list = engine.get_textures();
 
     if let Ok(scene) = engine.get_scene(robot_scene_id) {

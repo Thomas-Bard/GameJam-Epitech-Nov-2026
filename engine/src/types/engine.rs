@@ -1,6 +1,7 @@
 use macroquad::prelude::*;
 use macroquad::texture::FilterMode::Nearest;
 use macroquad::texture::{Image, Texture2D};
+use std::collections::HashMap;
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
@@ -8,7 +9,7 @@ use crate::traits::scene_logic::SceneLogic;
 use crate::types::{errors::engine::EngineErrors, scene::Scene, texture_size::TextureSize};
 
 pub struct Engine {
-    scenes: Vec<(Scene, Box<dyn SceneLogic>)>,
+    scenes: HashMap<usize, (Scene, Box<dyn SceneLogic>)>,
     enabled_scene: Option<usize>,
     pub textures: Vec<(Texture2D, TextureSize)>,
 }
@@ -23,14 +24,14 @@ impl Engine {
         );
 
         Self {
-            scenes: Vec::new(),
+            scenes: HashMap::new(),
             enabled_scene: None,
             textures: Vec::new(),
         }
     }
 
-    pub fn new_scene(&mut self, logic: Box<dyn SceneLogic>) -> usize {
-        self.scenes.push((Scene::new(), logic));
+    pub fn new_scene(&mut self, logic: Box<dyn SceneLogic>, id: usize) -> usize {
+        self.scenes.insert(id, (Scene::new(), logic));
         self.scenes.len() - 1
     }
 
@@ -39,7 +40,7 @@ impl Engine {
     }
 
     pub fn get_scene(&mut self, id: usize) -> Result<&mut Scene, EngineErrors> {
-        match self.scenes.get_mut(id) {
+        match self.scenes.get_mut(&id) {
             None => Err(EngineErrors::InexistantScene),
             Some(s) => Ok(&mut s.0),
         }
@@ -47,10 +48,6 @@ impl Engine {
 
     pub fn set_scene(&mut self, id: usize) {
         self.enabled_scene = Some(id);
-    }
-
-    pub fn pop_scene(&mut self) {
-        self.scenes.pop();
     }
 
     pub fn load_texture(&mut self, path: &Path, texture_size: TextureSize) -> usize {
@@ -63,7 +60,7 @@ impl Engine {
     }
 
     fn update_scene(&mut self, id: usize) -> bool {
-        match self.scenes.get_mut(id) {
+        match self.scenes.get_mut(&id) {
             None => return false,
             Some(s) => {
                 s.0.update();
@@ -74,21 +71,21 @@ impl Engine {
                 }
             }
         };
-        return true;
+        true
     }
 
     pub async fn engine_loop(&mut self) -> bool {
         clear_background(WHITE);
 
         match self.enabled_scene {
-            None => return false,
+            None => false,
             Some(id) => {
-                let s = self.scenes.get(id);
+                let s = self.scenes.get(&id);
                 match s {
                     None => return false,
                     Some(s) => self.render_scene(&s.0),
                 }
-                return self.update_scene(id);
+                self.update_scene(id)
             }
         }
     }
