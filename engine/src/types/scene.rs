@@ -2,6 +2,10 @@ use crate::types::code_entry::CodeBlock;
 use crate::types::coords::TilemapCoord;
 use crate::types::sprite::Sprite;
 use crate::types::tilemap::Tilemap;
+use crate::ui::widget_register::types::WidgetRegister;
+use crate::ui::widgets::traits::Widget;
+use crate::ui::widgets::types::WidgetDescriptor;
+use macroquad::miniquad::CursorIcon::Default;
 use macroquad::prelude::*;
 
 pub struct Scene {
@@ -9,6 +13,7 @@ pub struct Scene {
     pub sprites: Vec<Sprite>,
     pub code_block: CodeBlock,
     pub render_code: bool,
+    pub(crate) widgets: WidgetRegister,
 }
 
 impl Scene {
@@ -18,7 +23,22 @@ impl Scene {
             sprites: Vec::new(),
             code_block: CodeBlock::new(),
             render_code: false,
+            widgets: WidgetRegister::default(),
         }
+    }
+
+    pub fn add_widget(
+        self: &mut Self,
+        position: Vec2,
+        container: Vec2,
+        texture_id: Option<usize>,
+        wid_id: usize,
+        widget: Box<dyn Widget>,
+    ) {
+        self.widgets.widgets.push((
+            WidgetDescriptor::new(texture_id, position, container, wid_id),
+            widget,
+        ));
     }
 
     pub fn create_codeblock(&mut self, x: usize, y: usize) {
@@ -40,6 +60,7 @@ impl Scene {
     }
 
     pub(crate) fn update(&mut self) {
+        self.widgets.update();
         self.code_block.update();
     }
 
