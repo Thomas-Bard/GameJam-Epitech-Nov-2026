@@ -1,5 +1,3 @@
-use macroquad::texture::Texture2D;
-
 use crate::types::code_entry::CodeBlock;
 use crate::types::coords::TilemapCoord;
 use crate::types::engine::Engine;

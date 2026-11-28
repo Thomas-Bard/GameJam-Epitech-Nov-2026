@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use engine::types::{TextureSize::TextureSize, coords::TilemapCoord, engine::Engine};
+use engine::types::{coords::TilemapCoord, engine::Engine, texture_size::TextureSize};
 use macroquad::prelude::*;
 pub mod language;
 
@@ -14,13 +14,13 @@ async fn main() {
             height: 24,
         },
     );
-    let lidar_tid = engine.load_texture(
+    /*let lidar_tid = engine.load_texture(
         Path::new("./assets/lidar_straight1.png"),
         TextureSize {
             width: 24,
             height: 24,
         },
-    );
+    );*/
     let tile_dirty_tid = engine.load_texture(
         Path::new("./assets/floor_dirty_2.png"),
         TextureSize {
@@ -51,7 +51,7 @@ async fn main() {
     );
     let robot_scene_id = engine.new_scene();
     let coding_scene_id = engine.new_scene();
-    let texture_list = engine.get_textures();
+    //let texture_list = engine.get_textures();
 
     if let Ok(scene) = engine.get_scene(robot_scene_id) {
         scene.get_tilemap().set_base_texture(tile_tid);

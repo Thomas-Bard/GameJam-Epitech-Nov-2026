@@ -1,8 +1,6 @@
-use std::{alloc::System, time::UNIX_EPOCH};
+use std::time::UNIX_EPOCH;
 
 use macroquad::prelude::*;
-
-use crate::types::engine::Engine;
 
 pub struct CodeBlock {
     lines: Vec<String>,
@@ -76,7 +74,7 @@ impl CodeBlock {
 
     pub(crate) fn render(&self) {
         for idx in 0..(self.lines.len() + 1) {
-            println!("{:#?}", self.lines);
+            //println!("{:#?}", self.lines);
             draw_text(
                 &self.lines.get(idx).unwrap_or(&String::new()),
                 self.x as f32,
@@ -96,12 +94,6 @@ impl CodeBlock {
                 draw_rectangle(x as f32, y as f32 - 20.0, 10.0, 20.0, WHITE);
             }
         }
-    }
-}
-
-impl Engine {
-    pub(crate) fn render_code_block(&self, code: &CodeBlock) {
-        code.render();
     }
 }
 

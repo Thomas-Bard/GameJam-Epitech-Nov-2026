@@ -1,11 +1,10 @@
 use macroquad::prelude::*;
 use macroquad::texture::FilterMode::Nearest;
 use macroquad::texture::{Image, Texture2D};
-use std::boxed::Box;
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
-use crate::types::{TextureSize::TextureSize, errors::engine::Engine_errors, scene::Scene};
+use crate::types::{errors::engine::EngineErrors, scene::Scene, texture_size::TextureSize};
 
 pub struct Engine {
     scenes: Vec<Scene>,
@@ -38,9 +37,9 @@ impl Engine {
         self.textures.clone()
     }
 
-    pub fn get_scene(&mut self, id: usize) -> Result<&mut Scene, Engine_errors> {
+    pub fn get_scene(&mut self, id: usize) -> Result<&mut Scene, EngineErrors> {
         if id > self.scenes.len() - 1 {
-            return Err(Engine_errors::scene_doesnt_exist);
+            return Err(EngineErrors::InexistantScene);
         }
         Ok(self.scenes.get_mut(id).unwrap())
     }
@@ -69,7 +68,7 @@ impl Engine {
             return true;
         };
 
-        let mut a = self.scenes.get_mut(self.enabled_scene as usize).unwrap();
+        let a = self.scenes.get_mut(self.enabled_scene as usize).unwrap();
         a.update();
 
         if let Some(scene) = self.scenes.get(self.enabled_scene as usize) {

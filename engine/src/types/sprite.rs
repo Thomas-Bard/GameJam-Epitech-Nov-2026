@@ -1,7 +1,4 @@
-use macroquad::prelude::*;
-use macroquad::texture::Texture2D;
-
-use crate::types::{coords::TilemapCoord, engine::Engine};
+use crate::types::coords::TilemapCoord;
 
 pub struct Sprite {
     pub(crate) tex: usize,
