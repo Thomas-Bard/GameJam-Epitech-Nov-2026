@@ -39,7 +39,7 @@ impl Tilemap {
         }
     }
 
-    // default populizer percent of tile who will get their texture_id changed 
+    // default populizer percent of tile who will get their texture_id changed
     pub fn populate_ratio(&mut self, texture_id: usize, mut percent: usize) {
         if percent > 100 {
             percent = 100; // tu joue a quoi pelo? //
