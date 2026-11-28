@@ -4,11 +4,12 @@ use macroquad::texture::{Image, Texture2D};
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
+use crate::traits::scene_logic::SceneLogic;
 use crate::types::{errors::engine::EngineErrors, scene::Scene, texture_size::TextureSize};
 
 pub struct Engine {
-    scenes: Vec<Scene>,
-    enabled_scene: isize,
+    scenes: Vec<(Scene, Box<dyn SceneLogic>)>,
+    enabled_scene: Option<usize>,
     pub textures: Vec<(Texture2D, TextureSize)>,
 }
 
@@ -23,13 +24,13 @@ impl Engine {
 
         Self {
             scenes: Vec::new(),
-            enabled_scene: -1,
+            enabled_scene: None,
             textures: Vec::new(),
         }
     }
 
-    pub fn new_scene(&mut self) -> usize {
-        self.scenes.push(Scene::new());
+    pub fn new_scene(&mut self, logic: Box<dyn SceneLogic>) -> usize {
+        self.scenes.push((Scene::new(), logic));
         self.scenes.len() - 1
     }
 
@@ -38,14 +39,14 @@ impl Engine {
     }
 
     pub fn get_scene(&mut self, id: usize) -> Result<&mut Scene, EngineErrors> {
-        if id > self.scenes.len() - 1 {
-            return Err(EngineErrors::InexistantScene);
+        match self.scenes.get_mut(id) {
+            None => Err(EngineErrors::InexistantScene),
+            Some(s) => Ok(&mut s.0),
         }
-        Ok(self.scenes.get_mut(id).unwrap())
     }
 
-    pub fn set_scene(&mut self, id: isize) {
-        self.enabled_scene = id;
+    pub fn set_scene(&mut self, id: usize) {
+        self.enabled_scene = Some(id);
     }
 
     pub fn pop_scene(&mut self) {
@@ -61,20 +62,35 @@ impl Engine {
         self.textures.len() - 1
     }
 
+    fn update_scene(&mut self, id: usize) -> bool {
+        match self.scenes.get_mut(id) {
+            None => return false,
+            Some(s) => {
+                s.0.update();
+                match s.1.update(&mut s.0) {
+                    super::scene_update::SceneUpdateReturn::Continue => return true,
+                    super::scene_update::SceneUpdateReturn::Quit => return false,
+                    super::scene_update::SceneUpdateReturn::Switch(id) => self.set_scene(id),
+                }
+            }
+        };
+        return true;
+    }
+
     pub async fn engine_loop(&mut self) -> bool {
         clear_background(WHITE);
 
-        if self.enabled_scene < 0 {
-            return true;
-        };
-
-        let a = self.scenes.get_mut(self.enabled_scene as usize).unwrap();
-        a.update();
-
-        if let Some(scene) = self.scenes.get(self.enabled_scene as usize) {
-            self.render_scene(scene);
+        match self.enabled_scene {
+            None => return false,
+            Some(id) => {
+                let s = self.scenes.get(id);
+                match s {
+                    None => return false,
+                    Some(s) => self.render_scene(&s.0),
+                }
+                return self.update_scene(id);
+            }
         }
-        true
     }
 
     pub fn get_input_keys(&mut self) -> Vec<KeyCode> {
@@ -83,6 +99,42 @@ impl Engine {
             keys.push(k);
         }
         keys
+    }
+
+    pub(crate) fn render_scene(&self, scene: &Scene) {
+        let sprites = scene.get_ref_sprite();
+        let tilemap = scene.get_ref_tilemap();
+
+        for (coord, tile) in &tilemap.tiles {
+            let tex = &self.textures[tile.texture_id];
+            draw_texture_ex(
+                &tex.0,
+                coord.x as f32 * tex.1.width as f32 * 2.0,
+                coord.y as f32 * tex.1.height as f32 * 2.0,
+                WHITE,
+                DrawTextureParams {
+                    dest_size: Some(vec2(24.0 * 2.0, 24.0 * 2.0)),
+                    ..Default::default()
+                },
+            );
+        }
+        for sprite in sprites {
+            let tex = &self.textures[sprite.tex];
+            draw_texture_ex(
+                &tex.0,
+                sprite.coord.x as f32 * tex.1.width as f32 * 2.0,
+                sprite.coord.y as f32 * tex.1.height as f32 * 2.0,
+                WHITE,
+                DrawTextureParams {
+                    dest_size: Some(vec2(24.0 * 2.0, 24.0 * 2.0)),
+                    ..Default::default()
+                },
+            );
+        }
+
+        if scene.render_code {
+            scene.code_block.render();
+        }
     }
 }
 
