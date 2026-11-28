@@ -66,7 +66,7 @@ async fn main() {
         scene.create_codeblock(60, 60);
     }
 
-    engine.set_scene(coding_scene_id as isize);
+    engine.set_scene(robot_scene_id as isize);
     while engine.engine_loop().await {
         next_frame().await;
     }
