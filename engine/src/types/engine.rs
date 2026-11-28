@@ -45,8 +45,14 @@ impl Engine {
     }
 
     pub fn engine_loop(&self) -> bool {
-        for i in &self.scenes {
-            i.render();
+        if self.enabled_scene < 0 {return true};
+        match self.scenes.get(self.enabled_scene as usize) {
+            Some(scene) => {
+                scene.render();
+            }
+            None => {
+            }
+
         }
         true
     }
