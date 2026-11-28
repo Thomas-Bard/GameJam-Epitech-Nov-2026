@@ -7,7 +7,6 @@ pub struct TilemapCoord {
     pub y: u8,
 }
 
-
 impl Add for TilemapCoord {
     type Output = Self;
     fn add(self, rhs: Self) -> Self::Output {

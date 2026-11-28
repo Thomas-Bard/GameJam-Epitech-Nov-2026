@@ -1,5 +1,5 @@
-use macroquad::texture::Texture2D;
 use macroquad::prelude::*;
+use macroquad::texture::Texture2D;
 
 use crate::types::{coords::TilemapCoord, engine::Engine};
 

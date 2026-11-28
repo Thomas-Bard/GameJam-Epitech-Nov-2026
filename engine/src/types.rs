@@ -1,10 +1,10 @@
+pub mod TextureSize;
+pub mod code_entry;
 pub mod coords;
 pub mod eng_infos;
 pub mod engine;
+pub mod errors;
 pub mod scene;
 pub mod sprite;
 pub mod tile;
 pub mod tilemap;
-pub mod errors;
-pub mod TextureSize;
-pub mod code_entry;

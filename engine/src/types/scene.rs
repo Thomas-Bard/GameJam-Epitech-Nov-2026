@@ -8,9 +8,9 @@ use crate::types::tilemap::Tilemap;
 use macroquad::prelude::*;
 
 pub struct Scene {
-    tilemap:     Tilemap,
-    sprites:     Vec<Sprite>,
-    code_block:  CodeBlock,
+    tilemap: Tilemap,
+    sprites: Vec<Sprite>,
+    code_block: CodeBlock,
     render_code: bool,
 }
 
@@ -44,16 +44,14 @@ impl Scene {
 
     pub(crate) fn update(self: &mut Self) {
         self.code_block.update();
-
     }
 
-    pub(crate) fn get_ref_sprite(self: &Self) -> &Vec<Sprite>{
+    pub(crate) fn get_ref_sprite(self: &Self) -> &Vec<Sprite> {
         &self.sprites
-
     }
 
     pub fn new_sprite(self: &mut Self, coords: TilemapCoord, tid: usize) {
-        self.sprites.push(Sprite::new( tid, coords));
+        self.sprites.push(Sprite::new(tid, coords));
     }
 }
 

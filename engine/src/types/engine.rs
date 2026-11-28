@@ -1,11 +1,11 @@
+use macroquad::prelude::*;
+use macroquad::texture::FilterMode::Nearest;
+use macroquad::texture::{Image, Texture2D};
 use std::boxed::Box;
 use std::path::Path;
 use std::time::UNIX_EPOCH;
-use macroquad::texture::FilterMode::Nearest;
-use macroquad::texture::{Image, Texture2D};
-use macroquad::prelude::*;
 
-use crate::types::{errors::engine::Engine_errors, scene::Scene, TextureSize::TextureSize};
+use crate::types::{TextureSize::TextureSize, errors::engine::Engine_errors, scene::Scene};
 
 pub struct Engine {
     scenes: Vec<Scene>,
@@ -15,7 +15,12 @@ pub struct Engine {
 
 impl Engine {
     pub fn new() -> Self {
-        rand::srand(std::time::SystemTime::now().duration_since(UNIX_EPOCH).expect("").as_secs());
+        rand::srand(
+            std::time::SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .expect("")
+                .as_secs(),
+        );
 
         Self {
             scenes: Vec::new(),
@@ -40,7 +45,9 @@ impl Engine {
         Ok(self.scenes.get_mut(id).unwrap())
     }
 
-    pub fn set_scene(&mut self, id: isize) { self.enabled_scene = id;}
+    pub fn set_scene(&mut self, id: isize) {
+        self.enabled_scene = id;
+    }
 
     pub fn pop_scene(&mut self) {
         self.scenes.pop();
@@ -49,7 +56,8 @@ impl Engine {
     pub fn load_texture(&mut self, path: &Path, texture_size: TextureSize) -> usize {
         let bytes = std::fs::read(path).expect("Failed to read texture file");
         let img = Image::from_file_with_format(&bytes, Some(ImageFormat::Png)).unwrap();
-        self.textures.push((Texture2D::from_image(&img), texture_size.clone()));
+        self.textures
+            .push((Texture2D::from_image(&img), texture_size.clone()));
         self.textures[self.textures.len() - 1].0.set_filter(Nearest);
         self.textures.len() - 1
     }
@@ -58,11 +66,10 @@ impl Engine {
         clear_background(WHITE);
 
         if self.enabled_scene < 0 {
-            return true
+            return true;
         };
 
-        
-        let mut a= self.scenes.get_mut(self.enabled_scene as usize).unwrap();
+        let mut a = self.scenes.get_mut(self.enabled_scene as usize).unwrap();
         a.update();
 
         if let Some(scene) = self.scenes.get(self.enabled_scene as usize) {
@@ -81,5 +88,7 @@ impl Engine {
 }
 
 impl Default for Engine {
-    fn default() -> Self {Self::new()}
+    fn default() -> Self {
+        Self::new()
+    }
 }
