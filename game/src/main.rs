@@ -1,8 +1,36 @@
-use std::path::Path;
+use std::{path::Path, thread::sleep, time::Duration};
 
-use engine::types::{coords::TilemapCoord, engine::Engine, texture_size::TextureSize};
+use engine::{
+    traits::scene_logic::SceneLogic,
+    types::{coords::TilemapCoord, engine::Engine, texture_size::TextureSize},
+};
 use macroquad::prelude::*;
 pub mod language;
+
+pub(crate) struct RobotSceneLogic {}
+pub(crate) struct CodeSceneLogic {}
+
+impl SceneLogic for RobotSceneLogic {
+    fn update(
+        self: &mut Self,
+        scene: &mut engine::types::scene::Scene,
+    ) -> engine::types::scene_update::SceneUpdateReturn {
+        _ = scene;
+        sleep(Duration::new(1, 0));
+        engine::types::scene_update::SceneUpdateReturn::Switch(1)
+    }
+}
+
+impl SceneLogic for CodeSceneLogic {
+    fn update(
+        self: &mut Self,
+        scene: &mut engine::types::scene::Scene,
+    ) -> engine::types::scene_update::SceneUpdateReturn {
+        _ = scene;
+        sleep(Duration::new(1, 0));
+        engine::types::scene_update::SceneUpdateReturn::Switch(0)
+    }
+}
 
 #[macroquad::main("MyGame")]
 async fn main() {
@@ -49,8 +77,8 @@ async fn main() {
             height: 24,
         },
     );
-    let robot_scene_id = engine.new_scene();
-    let coding_scene_id = engine.new_scene();
+    let robot_scene_id = engine.new_scene(Box::from(RobotSceneLogic {}));
+    let coding_scene_id = engine.new_scene(Box::from(CodeSceneLogic {}));
     //let texture_list = engine.get_textures();
 
     if let Ok(scene) = engine.get_scene(robot_scene_id) {
@@ -66,7 +94,7 @@ async fn main() {
         scene.create_codeblock(60, 60);
     }
 
-    engine.set_scene(robot_scene_id as isize);
+    engine.set_scene(coding_scene_id);
     while engine.engine_loop().await {
         next_frame().await;
     }

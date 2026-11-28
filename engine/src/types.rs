@@ -4,6 +4,7 @@ pub mod eng_infos;
 pub mod engine;
 pub mod errors;
 pub mod scene;
+pub mod scene_update;
 pub mod sprite;
 pub mod texture_size;
 pub mod tile;
