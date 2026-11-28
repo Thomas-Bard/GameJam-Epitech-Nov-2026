@@ -1,17 +1,32 @@
-use engine::types::engine::Engine;
+use std::path::Path;
+
+use engine::types::{coords::TilemapCoord, engine::Engine};
 use macroquad::prelude::*;
 
 #[macroquad::main("MyGame")]
 async fn main() {
-    let engine: Engine = Engine::new();
-    while engine.engine_loop() {
-        clear_background(RED);
+    let mut engine: Engine = Engine::new();
+    let tile_tid  = engine.load_texture(Path::new("./assets/floor_1.png"));
+    let tile_dirty_tid  = engine.load_texture(Path::new("./assets/floor_dirty_2.png"));
+    let tile_dirty_2_tid  = engine.load_texture(Path::new("./assets/floor_dirty_3.png"));
+    let robot_tid = engine.load_texture(Path::new("./assets/robot.png"));
+    let main_scene_id = engine.new_scene();
+    let texture_list = engine.get_textures();
+    let scene = engine.get_scene(main_scene_id);
+    match scene {
+        Ok(scene) => {
+            scene.get_tilemap().set_base_texture(tile_tid);
+            scene.get_tilemap().populate_ratio(tile_dirty_tid,2);
+            scene.get_tilemap().populate_ratio(tile_dirty_2_tid,2);
+            scene.new_sprite(TilemapCoord {x: 1, y: 1}, robot_tid);
+        }
+        Err(_) => {}
+    }
 
-        draw_line(40.0, 40.0, 100.0, 200.0, 15.0, BLUE);
-        draw_rectangle(screen_width() / 2.0 - 60.0, 100.0, 120.0, 60.0, GREEN);
 
-        draw_text("Hello, Macroquad!", 20.0, 20.0, 30.0, DARKGRAY);
 
-        next_frame().await
+    engine.set_scene(main_scene_id as isize);
+    while engine.engine_loop().await {
+        next_frame().await;
     };
 }

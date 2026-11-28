@@ -1,16 +1,17 @@
 use macroquad::texture::Texture2D;
+use macroquad::prelude::*;
 
 use crate::types::{coords::TilemapCoord, engine::Engine};
 
 pub struct Sprite {
-    tex: Texture2D,
-    coord: TilemapCoord,
+    pub(crate) tex: usize,
+    pub(crate) coord: TilemapCoord,
 }
 
 impl Sprite {
-    pub fn new(engine: &Engine, texture_id: u32, coords: TilemapCoord) -> Sprite {
+    pub fn new(texture_id: usize, coords: TilemapCoord) -> Sprite {
         Sprite {
-            tex: engine.textures[texture_id as usize].weak_clone(),
+            tex: texture_id,
             coord: coords,
         }
     }

@@ -1,10 +1,12 @@
 use std::ops::{Add, Div, Mul, Sub};
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Eq, Hash, PartialEq)]
+
 pub struct TilemapCoord {
     pub x: u8,
     pub y: u8,
 }
+
 
 impl Add for TilemapCoord {
     type Output = Self;

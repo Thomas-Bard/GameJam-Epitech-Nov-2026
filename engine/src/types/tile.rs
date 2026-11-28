@@ -2,6 +2,6 @@ use macroquad::prelude::*;
 
 #[derive(Debug, Clone)]
 pub struct Tile {
-    pub texture: &'static Texture2D,
+    pub texture_id: usize,
     pub traversable: bool,
 }

@@ -4,6 +4,7 @@ use crate::types::coords::TilemapCoord;
 use crate::types::engine::Engine;
 use crate::types::sprite::Sprite;
 use crate::types::tilemap::Tilemap;
+use macroquad::prelude::*;
 
 pub struct Scene {
     tilemap: Tilemap,
@@ -22,9 +23,52 @@ impl Scene {
         &mut self.tilemap
     }
 
-    pub fn new_sprite(self: &mut Self, engine: &Engine, coords: TilemapCoord, tid: u32) {
-        self.sprites.push(Sprite::new(engine, tid, coords));
+    pub(crate) fn get_ref_tilemap(self: &Self) -> &Tilemap {
+        &self.tilemap
     }
 
-    pub fn render(self: &Self) {}
+
+
+    pub(crate) fn get_ref_sprite(self: &Self) -> &Vec<Sprite>{
+        &self.sprites
+
+    }
+
+    pub fn new_sprite(self: &mut Self, coords: TilemapCoord, tid: usize) {
+        self.sprites.push(Sprite::new( tid, coords));
+    }
+}
+
+impl Engine {
+    pub(crate) fn render_scene(&self, scene: &Scene) {
+        let sprites = scene.get_ref_sprite();
+        let tilemap = scene.get_ref_tilemap();
+
+        for (coord, tile) in &tilemap.tiles {
+            let tex = &self.textures[tile.texture_id];
+            draw_texture_ex(
+                tex,
+                coord.x as f32 * 24.0 * 2.0,
+                coord.y as f32 * 24.0 * 2.0,
+                WHITE,
+                DrawTextureParams {
+                    dest_size: Some(vec2(24.0 * 2.0, 24.0 * 2.0)),
+                    ..Default::default()
+                },
+            );
+        }
+        for sprite in sprites {
+            let tex = &self.textures[sprite.tex];
+            draw_texture_ex(
+                tex,
+                sprite.coord.x as f32 * 24.0 * 2.0,
+                sprite.coord.y as f32 * 24.0 * 2.0,
+                WHITE,
+                DrawTextureParams {
+                    dest_size: Some(vec2(24.0 * 2.0, 24.0 * 2.0)),
+                    ..Default::default()
+                },
+            );
+        }
+    }
 }
