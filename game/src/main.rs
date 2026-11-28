@@ -5,7 +5,7 @@ use engine::{
     types::{coords::TilemapCoord, engine::Engine, texture_size::TextureSize},
 };
 use macroquad::prelude::*;
-pub mod language;
+pub(crate) mod language;
 
 pub(crate) struct RobotSceneLogic {}
 pub(crate) struct CodeSceneLogic {}
@@ -16,8 +16,7 @@ impl SceneLogic for RobotSceneLogic {
         scene: &mut engine::types::scene::Scene,
     ) -> engine::types::scene_update::SceneUpdateReturn {
         _ = scene;
-        sleep(Duration::new(1, 0));
-        engine::types::scene_update::SceneUpdateReturn::Switch(1)
+        engine::types::scene_update::SceneUpdateReturn::Continue
     }
 }
 
@@ -34,6 +33,7 @@ impl SceneLogic for CodeSceneLogic {
 
 #[macroquad::main("MyGame")]
 async fn main() {
+    _ = include_bytes!("../../assets/very_important.png");
     let mut engine: Engine = Engine::new();
     let tile_tid = engine.load_texture(
         Path::new("./assets/floor_1.png"),

@@ -5,10 +5,10 @@ use crate::types::tilemap::Tilemap;
 use macroquad::prelude::*;
 
 pub struct Scene {
-    pub(crate) tilemap: Tilemap,
-    pub(crate) sprites: Vec<Sprite>,
-    pub(crate) code_block: CodeBlock,
-    pub(crate) render_code: bool,
+    pub tilemap: Tilemap,
+    pub sprites: Vec<Sprite>,
+    pub code_block: CodeBlock,
+    pub render_code: bool,
 }
 
 impl Scene {
