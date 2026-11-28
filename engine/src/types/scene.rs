@@ -1,5 +1,6 @@
 use macroquad::texture::Texture2D;
 
+use crate::types::code_entry::CodeBlock;
 use crate::types::coords::TilemapCoord;
 use crate::types::engine::Engine;
 use crate::types::sprite::Sprite;
@@ -7,8 +8,10 @@ use crate::types::tilemap::Tilemap;
 use macroquad::prelude::*;
 
 pub struct Scene {
-    tilemap: Tilemap,
-    sprites: Vec<Sprite>,
+    tilemap:     Tilemap,
+    sprites:     Vec<Sprite>,
+    code_block:  CodeBlock,
+    render_code: bool,
 }
 
 impl Scene {
@@ -16,7 +19,15 @@ impl Scene {
         Scene {
             tilemap: Tilemap::new(),
             sprites: Vec::new(),
+            code_block: CodeBlock::new(),
+            render_code: false,
         }
+    }
+
+    pub fn create_codeblock(&mut self, x: usize, y: usize) {
+        self.render_code = true;
+        self.code_block.x = x;
+        self.code_block.y = y;
     }
 
     pub fn get_tilemap(self: &mut Self) -> &mut Tilemap {
@@ -27,7 +38,10 @@ impl Scene {
         &self.tilemap
     }
 
+    pub(crate) fn update(self: &mut Self) {
+        self.code_block.update();
 
+    }
 
     pub(crate) fn get_ref_sprite(self: &Self) -> &Vec<Sprite>{
         &self.sprites
@@ -69,6 +83,10 @@ impl Engine {
                     ..Default::default()
                 },
             );
+        }
+
+        if scene.render_code {
+            scene.code_block.render();
         }
     }
 }

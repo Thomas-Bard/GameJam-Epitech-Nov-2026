@@ -7,3 +7,4 @@ pub mod tile;
 pub mod tilemap;
 pub mod errors;
 pub mod TextureSize;
+pub mod code_entry;

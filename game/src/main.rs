@@ -20,6 +20,7 @@ async fn main() {
         scene.get_tilemap().populate_ratio(tile_dirty_tid,2);
         scene.get_tilemap().populate_ratio(tile_dirty_2_tid,2);
         scene.new_sprite(TilemapCoord {x: 1, y: 1}, robot_tid);
+        scene.create_codeblock(60, 60);
     }
 
 

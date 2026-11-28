@@ -61,14 +61,22 @@ impl Engine {
             return true
         };
 
-        match self.scenes.get(self.enabled_scene as usize) {
-            Some(scene) => {
-                self.render_scene(scene);
-            }
-            None => {
-            }
+        
+        let mut a= self.scenes.get_mut(self.enabled_scene as usize).unwrap();
+        a.update();
+
+        if let Some(scene) = self.scenes.get(self.enabled_scene as usize) {
+            self.render_scene(scene);
         }
         true
+    }
+
+    pub fn get_input_keys(&mut self) -> Vec<KeyCode> {
+        let mut keys: Vec<KeyCode> = Vec::new();
+        for k in get_keys_pressed() {
+            keys.push(k);
+        }
+        keys
     }
 }
 
