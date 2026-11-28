@@ -1,13 +1,12 @@
 use std::boxed::Box;
-use std::collections::VecDeque;
 use std::path::Path;
 use macroquad::texture::{Image, Texture2D};
-
+use macroquad::prelude::*;
 
 use crate::types::{errors::engine::Engine_errors, scene::Scene};
 
 pub struct Engine {
-    scenes: Vec<Box<Scene>>,
+    scenes: Vec<Scene>,
     enabled_scene: isize,
     pub textures: Vec<Texture2D>,
 }
@@ -22,11 +21,11 @@ impl Engine {
     }
 
     pub fn new_scene(&mut self) -> usize {
-        self.scenes.push(Box::new(Scene::new()));
+        self.scenes.push(Scene::new());
         self.scenes.len() - 1
     }
 
-    pub fn get_scene(&mut self, id: usize) -> Result<&mut Box<Scene>, Engine_errors> {
+    pub fn get_scene(&mut self, id: usize) -> Result<&mut Scene, Engine_errors> {
         if id > self.scenes.len() - 1 {
             return Err(Engine_errors::scene_doesnt_exist);
         }
@@ -44,15 +43,19 @@ impl Engine {
         self.textures.len() - 1
     }
 
-    pub fn engine_loop(&self) -> bool {
-        if self.enabled_scene < 0 {return true};
+    pub async fn engine_loop(&self) -> bool {
+        clear_background(WHITE);
+
+        if self.enabled_scene < 0 {
+            return true
+        };
+
         match self.scenes.get(self.enabled_scene as usize) {
             Some(scene) => {
                 scene.render();
             }
             None => {
             }
-
         }
         true
     }
