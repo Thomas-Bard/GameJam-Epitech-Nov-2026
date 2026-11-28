@@ -7,20 +7,22 @@ use macroquad::texture::{Image, Texture2D};
 use crate::types::{errors::engine::Engine_errors, scene::Scene};
 
 pub struct Engine {
-    scenes: VecDeque<Box<Scene>>,
+    scenes: Vec<Box<Scene>>,
+    enabled_scene: isize,
     pub textures: Vec<Texture2D>,
 }
 
 impl Engine {
     pub fn new() -> Self {
         Self {
-            scenes: VecDeque::new(),
+            scenes: Vec::new(),
+            enabled_scene: -1,
             textures: Vec::new(),
         }
     }
 
     pub fn new_scene(&mut self) -> usize {
-        self.scenes.push_back(Box::new(Scene::new()));
+        self.scenes.push(Box::new(Scene::new()));
         self.scenes.len() - 1
     }
 
@@ -32,7 +34,7 @@ impl Engine {
     }
 
     pub fn pop_scene(&mut self) {
-        self.scenes.pop_back();
+        self.scenes.pop();
     }
 
     pub fn load_texture(&mut self, path: &Path) -> usize {
