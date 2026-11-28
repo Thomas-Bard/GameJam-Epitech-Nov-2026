@@ -47,9 +47,9 @@ impl Engine {
         for (coord, tile) in &tilemap.tiles {
             let tex = &self.textures[tile.texture_id];
             draw_texture_ex(
-                tex,
-                coord.x as f32 * 24.0 * 2.0,
-                coord.y as f32 * 24.0 * 2.0,
+                &tex.0,
+                coord.x as f32 * tex.1.width as f32 * 2.0,
+                coord.y as f32 * tex.1.height as f32 * 2.0,
                 WHITE,
                 DrawTextureParams {
                     dest_size: Some(vec2(24.0 * 2.0, 24.0 * 2.0)),
@@ -60,9 +60,9 @@ impl Engine {
         for sprite in sprites {
             let tex = &self.textures[sprite.tex];
             draw_texture_ex(
-                tex,
-                sprite.coord.x as f32 * 24.0 * 2.0,
-                sprite.coord.y as f32 * 24.0 * 2.0,
+                &tex.0,
+                sprite.coord.x as f32 * tex.1.width as f32 * 2.0,
+                sprite.coord.y as f32 * tex.1.height as f32 * 2.0,
                 WHITE,
                 DrawTextureParams {
                     dest_size: Some(vec2(24.0 * 2.0, 24.0 * 2.0)),

@@ -5,12 +5,12 @@ use macroquad::texture::FilterMode::Nearest;
 use macroquad::texture::{Image, Texture2D};
 use macroquad::prelude::*;
 
-use crate::types::{errors::engine::Engine_errors, scene::Scene};
+use crate::types::{errors::engine::Engine_errors, scene::Scene, TextureSize::TextureSize};
 
 pub struct Engine {
     scenes: Vec<Scene>,
     enabled_scene: isize,
-    pub textures: Vec<Texture2D>,
+    pub textures: Vec<(Texture2D, TextureSize)>,
 }
 
 impl Engine {
@@ -29,7 +29,7 @@ impl Engine {
         self.scenes.len() - 1
     }
 
-    pub fn get_textures(&self) -> Vec<Texture2D> {
+    pub fn get_textures(&self) -> Vec<(Texture2D, TextureSize)> {
         self.textures.clone()
     }
 
@@ -46,11 +46,11 @@ impl Engine {
         self.scenes.pop();
     }
 
-    pub fn load_texture(&mut self, path: &Path) -> usize {
+    pub fn load_texture(&mut self, path: &Path, texture_size: TextureSize) -> usize {
         let bytes = std::fs::read(path).expect("Failed to read texture file");
         let img = Image::from_file_with_format(&bytes, Some(ImageFormat::Png)).unwrap();
-        self.textures.push(Texture2D::from_image(&img));
-        self.textures[self.textures.len() - 1].set_filter(Nearest);
+        self.textures.push((Texture2D::from_image(&img), texture_size.clone()));
+        self.textures[self.textures.len() - 1].0.set_filter(Nearest);
         self.textures.len() - 1
     }
 

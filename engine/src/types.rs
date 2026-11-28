@@ -6,3 +6,4 @@ pub mod sprite;
 pub mod tile;
 pub mod tilemap;
 pub mod errors;
+pub mod TextureSize;
