@@ -5,3 +5,4 @@ pub mod scene;
 pub mod sprite;
 pub mod tile;
 pub mod tilemap;
+pub mod errors;

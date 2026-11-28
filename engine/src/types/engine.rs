@@ -3,7 +3,8 @@ use std::collections::VecDeque;
 use std::path::Path;
 use macroquad::texture::{Image, Texture2D};
 
-use crate::types::scene::Scene;
+
+use crate::types::{errors::engine::Engine_errors, scene::Scene};
 
 pub struct Engine {
     scenes: VecDeque<Box<Scene>>,
@@ -23,14 +24,14 @@ impl Engine {
         self.scenes.len() - 1
     }
 
-    pub fn get_scene(&mut self, id: usize) -> Result<&mut Box<Scene>, _> {
+    pub fn get_scene(&mut self, id: usize) -> Result<&mut Box<Scene>, Engine_errors> {
         if id > self.scenes.len() - 1 {
-            return Err(());
+            return Err(Engine_errors::scene_doesnt_exist);
         }
         Ok(self.scenes.get_mut(id).unwrap())
     }
 
-    pub fn pop_scene(&mut self) -> void {
+    pub fn pop_scene(&mut self) {
         self.scenes.pop_back();
     }
 
@@ -39,6 +40,13 @@ impl Engine {
                 Some(macroquad::prelude::ImageFormat::Png)).unwrap();
         self.textures.push(Texture2D::from_image(&img));
         self.textures.len() - 1
+    }
+
+    pub fn engine_loop(&self) -> bool {
+        for i in &self.scenes {
+            i.render();
+        }
+        true
     }
 }
 
