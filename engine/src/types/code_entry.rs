@@ -25,6 +25,16 @@ impl CodeBlock {
             cursor_line_char: 0,
         }
     }
+    pub(crate) fn build_one_string(&self) -> String {
+        let mut fnlstring = String::new();
+
+        for line in &self.lines {
+            fnlstring.insert_str(fnlstring.len(), line.as_str());
+            fnlstring.push('\n');
+        }
+
+        fnlstring
+    }
 
     pub(crate) fn update(&mut self) {
         while let Some(c) = get_char_pressed() {

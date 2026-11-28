@@ -30,6 +30,10 @@ impl Scene {
         self.code_block.y = y;
     }
 
+    pub fn get_codeblock_code(&self) -> String {
+        self.code_block.build_one_string()
+    }
+
     pub fn get_tilemap(self: &mut Self) -> &mut Tilemap {
         &mut self.tilemap
     }
