@@ -3,8 +3,8 @@ use std::ops::{Add, Div, Mul, Sub};
 #[derive(Debug, Clone, Copy, Eq, Hash, PartialEq)]
 
 pub struct TilemapCoord {
-    pub x: u8,
-    pub y: u8,
+    pub x: usize,
+    pub y: usize,
 }
 
 impl Add for TilemapCoord {
@@ -27,9 +27,9 @@ impl Mul for TilemapCoord {
     }
 }
 
-impl Mul<u8> for TilemapCoord {
+impl Mul<usize> for TilemapCoord {
     type Output = Self;
-    fn mul(self, rhs: u8) -> Self::Output {
+    fn mul(self, rhs: usize) -> Self::Output {
         Self {
             x: self.x * rhs,
             y: self.y * rhs,
@@ -47,9 +47,9 @@ impl Div for TilemapCoord {
     }
 }
 
-impl Div<u8> for TilemapCoord {
+impl Div<usize> for TilemapCoord {
     type Output = Self;
-    fn div(self, rhs: u8) -> Self::Output {
+    fn div(self, rhs: usize) -> Self::Output {
         Self {
             x: self.x / rhs,
             y: self.y / rhs,
