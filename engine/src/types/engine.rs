@@ -12,6 +12,8 @@ pub struct Engine {
     scenes: HashMap<usize, (Scene, Box<dyn SceneLogic>)>,
     enabled_scene: Option<usize>,
     pub textures: Vec<(Texture2D, TextureSize)>,
+    tick_limit: f64,
+    last_tick: u64,
 }
 
 impl Engine {
@@ -27,7 +29,13 @@ impl Engine {
             scenes: HashMap::new(),
             enabled_scene: None,
             textures: Vec::new(),
+            tick_limit: 60.0,
+            last_tick: 0,
         }
+    }
+
+    pub fn set_tick_limit(&mut self, tick_limit: f64) {
+        self.tick_limit = tick_limit;
     }
 
     pub fn new_scene(&mut self, logic: Box<dyn SceneLogic>, id: usize) -> usize {
@@ -59,15 +67,23 @@ impl Engine {
         self.textures.len() - 1
     }
 
-    fn update_scene(&mut self, id: usize) -> bool {
+    fn update_scene(&mut self, id: usize, state: bool) -> bool {
         match self.scenes.get_mut(&id) {
             None => return false,
             Some(s) => {
                 s.0.update();
-                match s.1.update(&mut s.0) {
-                    super::scene_update::SceneUpdateReturn::Continue => return true,
-                    super::scene_update::SceneUpdateReturn::Quit => return false,
-                    super::scene_update::SceneUpdateReturn::Switch(id) => self.set_scene(id),
+                if state {
+                    match s.1.update_tick(&mut s.0) {
+                        super::scene_update::SceneUpdateReturn::Continue => return true,
+                        super::scene_update::SceneUpdateReturn::Quit => return false,
+                        super::scene_update::SceneUpdateReturn::Switch(id) => self.set_scene(id),
+                    }
+                } else {
+                    match s.1.update_render(&mut s.0) {
+                        super::scene_update::SceneUpdateReturn::Continue => return true,
+                        super::scene_update::SceneUpdateReturn::Quit => return false,
+                        super::scene_update::SceneUpdateReturn::Switch(id) => self.set_scene(id),
+                    }
                 }
             }
         };
@@ -75,7 +91,11 @@ impl Engine {
     }
 
     pub async fn engine_loop(&mut self) -> bool {
-        clear_background(WHITE);
+        clear_background(BLACK);
+
+        let tick = (get_time() * self.tick_limit) as u64;
+        let do_update = tick != self.last_tick;
+        self.last_tick = tick;
 
         match self.enabled_scene {
             None => false,
@@ -85,7 +105,11 @@ impl Engine {
                     None => return false,
                     Some(s) => self.render_scene(&s.0),
                 }
-                self.update_scene(id)
+                if do_update {
+                    self.update_scene(id,true)
+                } else {
+                    self.update_scene(id,false)
+                }
             }
         }
     }

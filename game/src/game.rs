@@ -19,6 +19,7 @@ impl Game {
     }
 
     pub fn init(&mut self) {
+        self.engine.set_tick_limit(4.0);
         self.load_textures();
         self.create_scenes();
     }

@@ -7,6 +7,15 @@ pub struct TilemapCoord {
     pub y: usize,
 }
 
+impl TilemapCoord {
+    pub fn from_tuple<T: Into<usize>>(slide: (T, T)) -> TilemapCoord {
+        Self {
+            x: slide.0.into(),
+            y: slide.1.into(),
+        }
+    }
+}
+
 impl Add for TilemapCoord {
     type Output = Self;
     fn add(self, rhs: Self) -> Self::Output {

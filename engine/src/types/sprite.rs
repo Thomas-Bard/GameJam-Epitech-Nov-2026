@@ -1,5 +1,6 @@
 use crate::types::coords::TilemapCoord;
 
+#[derive(PartialEq)]
 pub struct Sprite {
     pub(crate) tex: usize,
     pub(crate) coord: TilemapCoord,
@@ -39,5 +40,32 @@ impl Sprite {
             return;
         }
         self.coord.y -= value;
+    }
+
+    pub fn collide_with(&self, other: &Sprite) -> bool {
+        self.tex != other.tex && self.coord == other.coord
+    }
+
+    pub fn collide_with_sprite(&self, other: &Sprite, texture_id: usize) -> bool {
+        other.tex == texture_id && self.collide_with(other)
+    }
+
+    pub fn collide_with_sprite_custom(
+        &self,
+        other: &Sprite,
+        texture_id: usize,
+        margin: usize,
+    ) -> bool {
+        other.tex == texture_id
+            && self.coord.x.abs_diff(other.coord.x) <= margin
+            && self.coord.y.abs_diff(other.coord.y) <= margin
+    }
+
+    pub fn coord(&self) -> TilemapCoord {
+        self.coord
+    }
+
+    pub fn texture_id(&self) -> usize {
+        self.tex
     }
 }

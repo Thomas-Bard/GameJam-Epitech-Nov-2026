@@ -1,6 +1,9 @@
 use crate::types::scene::Scene;
-use crate::types::scene_update::SceneUpdateReturn;
+use crate::types::scene_update::SceneUpdateReturn::{self, Continue};
 
 pub trait SceneLogic {
-    fn update(self: &mut Self, scene: &mut Scene) -> SceneUpdateReturn;
+    fn update_tick(self: &mut Self, scene: &mut Scene) -> SceneUpdateReturn;
+    fn update_render(self: &mut Self, scene: &mut Scene) -> SceneUpdateReturn {
+        Continue
+    }
 }

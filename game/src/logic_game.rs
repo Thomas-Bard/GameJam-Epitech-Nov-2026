@@ -1,14 +1,14 @@
-use engine::traits::scene_logic::SceneLogic;
-use macroquad::{input::KeyCode::Escape, prelude::*};
+use std::collections::HashMap;
 
-use crate::game::Game;
+use engine::{traits::scene_logic::SceneLogic, types::{coords::TilemapCoord, scene_update::SceneUpdateReturn::Continue, sprite::Sprite}};
+use macroquad::{input::KeyCode::Escape, prelude::*};
 
 pub(crate) struct MenuSceneLogic {
     pub game_id: usize,
 }
 
 impl SceneLogic for MenuSceneLogic {
-    fn update(
+    fn update_tick(
         self: &mut Self,
         scene: &mut engine::types::scene::Scene,
     ) -> engine::types::scene_update::SceneUpdateReturn {
@@ -21,15 +21,33 @@ pub(crate) struct GameSceneLogic {
     pub menu_id: usize,
     pub player1: (u8, u8),
     pub player2: (u8, u8),
+    pub tex: HashMap<String, usize>,
+    pub total_dirty_floor: usize,
+    pub total_cleaned_floor: usize,
+    pub max_dirty_floor: usize,
 }
 
 impl SceneLogic for GameSceneLogic {
-    fn update(
+
+    fn update_render(self: &mut Self, scene: &mut engine::types::scene::Scene) -> engine::types::scene_update::SceneUpdateReturn {
+        draw_text(format!("score: {:>5}/{}", self.total_dirty_floor, self.max_dirty_floor), 8.0, 25.0, 50.0, WHITE);
+        Continue
+    }
+
+    fn update_tick(
         self: &mut Self,
         scene: &mut engine::types::scene::Scene,
     ) -> engine::types::scene_update::SceneUpdateReturn {
         _ = scene;
         for x in get_keys_down() {
+            if (rand::rand() as u8 % 100) > 85 - self.total_cleaned_floor as u8 {
+                let x_max: usize = 20;
+                let y_max: usize = 20;
+                let coord: TilemapCoord = TilemapCoord { x: rand::rand() as usize % x_max,
+                y: rand::rand() as usize % y_max };
+                scene.new_sprite(coord, self.tex.get("floor_dirty_3").unwrap().clone());
+                self.total_dirty_floor+=1;
+            }
             match x {
                 KeyCode::D => {
                     scene.get_sprite().get_mut(0).unwrap().add_x(1);
@@ -62,6 +80,37 @@ impl SceneLogic for GameSceneLogic {
                 }
                 _  => {}
             }
+        }
+        self.player1 = (
+            scene.get_sprite().get(0).unwrap().coord().x as u8,
+            scene.get_sprite().get(0).unwrap().coord().y as u8,
+        );
+        self.player2 = (
+            scene.get_sprite().get(1).unwrap().coord().x as u8,
+            scene.get_sprite().get(1).unwrap().coord().y as u8,
+        );
+        // check if robots on dirty floor
+        let robot_1 = scene.get_sprite_coord(TilemapCoord::from_tuple(self.player1)).unwrap();
+        let robot_2 = scene.get_sprite_coord(TilemapCoord::from_tuple(self.player2)).unwrap();
+
+        let mut target: Vec<TilemapCoord> = Vec::new();
+
+        for sp in scene.get_ref_sprite() {
+            if sp == robot_1 {continue};
+            if sp == robot_2 {continue};
+            if sp.collide_with(robot_1) || sp.collide_with(robot_2) {
+                target.push(sp.coord());
+                continue;
+            }
+        }
+
+        for t in target {
+            scene.del_sprite(t);
+            self.total_dirty_floor -=1;
+            self.total_cleaned_floor += 1;
+        }
+        if self.total_dirty_floor > self.max_dirty_floor {
+            return engine::types::scene_update::SceneUpdateReturn::Switch(self.menu_id)
         }
         engine::types::scene_update::SceneUpdateReturn::Continue
     }
