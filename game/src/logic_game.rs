@@ -73,7 +73,7 @@ impl SceneLogic for GameSceneLogic {
             self.total_dirty_floor+=1;
         }
 
-        if (rand::rand() as u8 % 100) > 95 {
+        if (rand::rand() as u8 % 100) > 90 {
             let x_max: usize = 20;
             let y_max: usize = 20;
             let coord: TilemapCoord = TilemapCoord { x: rand::rand() as usize % x_max,

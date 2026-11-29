@@ -61,8 +61,8 @@ impl Game {
             self.engine.load_texture(
                 Path::new("./assets/banana.png"),
                 TextureSize {
-                    width: 480,
-                    height: 480,
+                    width: 24,
+                    height: 24,
                 },
             ),
         );
