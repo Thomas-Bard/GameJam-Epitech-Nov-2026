@@ -163,6 +163,7 @@ impl SceneLogic for GameSceneLogic {
 
                 }
                 if &sp.texture_id() == self.tex.get("banana").unwrap() {
+                    self.total_dirty_floor -= 1;
                     if sp.collide_with(robot_1) {
                         self.freezed_robot_tick_left.0 = 5;
                     }
