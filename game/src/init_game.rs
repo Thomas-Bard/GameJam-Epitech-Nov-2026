@@ -5,6 +5,7 @@ use crate::{
     logic_game::{GameSceneLogic, MenuSceneLogic},
 };
 use engine::types::{coords::TilemapCoord, texture_size::TextureSize};
+use macroquad::prelude::rand;
 
 impl Game {
     pub fn load_textures(&mut self) {
@@ -79,6 +80,12 @@ impl Game {
         self.engine.get_scene(self.scenes.get("game").unwrap().clone()).unwrap().get_tilemap().set_base_texture(self.textures.get("floor").unwrap().clone());
         self.engine.get_scene(self.scenes.get("game").unwrap().clone()).unwrap().new_sprite(TilemapCoord { x: 0, y: 0}, self.textures.get("robot").unwrap().clone());
         self.engine.get_scene(self.scenes.get("game").unwrap().clone()).unwrap().new_sprite(TilemapCoord { x: 0, y: 1}, self.textures.get("robot").unwrap().clone());
+
+                let x_max: usize = 20;
+                let y_max: usize = 20;
+                let coord: TilemapCoord = TilemapCoord { x: rand::rand() as usize % x_max,
+                y: rand::rand() as usize % y_max };
+                self.engine.get_scene(self.scenes.get("game").unwrap().clone()).unwrap().new_sprite(coord, self.textures.get("floor_dirty_3").unwrap().clone());
 
 
         self.engine.set_scene(

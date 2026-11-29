@@ -39,8 +39,7 @@ impl SceneLogic for GameSceneLogic {
         scene: &mut engine::types::scene::Scene,
     ) -> engine::types::scene_update::SceneUpdateReturn {
         _ = scene;
-        for x in get_keys_down() {
-            if (rand::rand() as u8 % 100) > 85 - self.total_cleaned_floor as u8 {
+if (rand::rand() as u8 % 100) > (85.0 - (self.total_cleaned_floor as f32) / 4.0) as u8 {
                 let x_max: usize = 20;
                 let y_max: usize = 20;
                 let coord: TilemapCoord = TilemapCoord { x: rand::rand() as usize % x_max,
@@ -48,6 +47,8 @@ impl SceneLogic for GameSceneLogic {
                 scene.new_sprite(coord, self.tex.get("floor_dirty_3").unwrap().clone());
                 self.total_dirty_floor+=1;
             }
+        for x in get_keys_down() {
+            
             match x {
                 KeyCode::D => {
                     scene.get_sprite().get_mut(0).unwrap().add_x(1);
