@@ -58,6 +58,12 @@ impl SceneLogic for GameSceneLogic {
         scene: &mut engine::types::scene::Scene,
     ) -> engine::types::scene_update::SceneUpdateReturn {
         _ = scene;
+        if self.freezed_robot_tick_left.0 != 0 { 
+            self.freezed_robot_tick_left.0 -= 1;
+        }
+        if self.freezed_robot_tick_left.1 != 0 { 
+            self.freezed_robot_tick_left.1 -= 1;
+        }
         if (rand::rand() as u8 % 100) > (85.0 - (self.total_cleaned_floor as f32) / 4.0) as u8 {
             let x_max: usize = 20;
             let y_max: usize = 20;
@@ -75,32 +81,40 @@ impl SceneLogic for GameSceneLogic {
             scene.new_sprite(coord, self.tex.get("banana").unwrap().clone());
             self.total_dirty_floor+=1;
         }
+
         for x in get_keys_down() {
-            
             match x {
                 KeyCode::D => {
+                    if self.freezed_robot_tick_left.0 != 0 { break }
                     scene.get_sprite().get_mut(0).unwrap().add_x(1);
                 }
                 KeyCode::W => {
+                    if self.freezed_robot_tick_left.0 != 0 { break }
                     scene.get_sprite().get_mut(0).unwrap().sub_y(1);
                 }
                 KeyCode::A => {
+                    if self.freezed_robot_tick_left.0 != 0 { break }
                     scene.get_sprite().get_mut(0).unwrap().sub_x(1);
                 }
                 KeyCode::S => {
+                    if self.freezed_robot_tick_left.0 != 0 { break }
                     scene.get_sprite().get_mut(0).unwrap().add_y(1);
                 }
 
                 KeyCode::Right => {
+                    if self.freezed_robot_tick_left.1 != 0 { break }
                     scene.get_sprite().get_mut(1).unwrap().add_x(1);
                 }
                 KeyCode::Up => {
+                    if self.freezed_robot_tick_left.1 != 0 { break }
                     scene.get_sprite().get_mut(1).unwrap().sub_y(1);
                 }
                 KeyCode::Left => {
+                    if self.freezed_robot_tick_left.1 != 0 { break }
                     scene.get_sprite().get_mut(1).unwrap().sub_x(1);
                 }
                 KeyCode::Down => {
+                    if self.freezed_robot_tick_left.1 != 0 { break }
                     scene.get_sprite().get_mut(1).unwrap().add_y(1);
                 }
 
@@ -128,6 +142,14 @@ impl SceneLogic for GameSceneLogic {
             if sp == robot_1 {continue};
             if sp == robot_2 {continue};
             if sp.collide_with(robot_1) || sp.collide_with(robot_2) {
+                if &sp.texture_id() == self.tex.get("banana").unwrap() {
+                    if sp.collide_with(robot_1) {
+                        self.freezed_robot_tick_left.0 = 5;
+                    }
+                    if sp.collide_with(robot_2) {
+                        self.freezed_robot_tick_left.1 = 5;
+                    }
+                }
                 target.push(sp.coord());
                 continue;
             }
@@ -135,7 +157,7 @@ impl SceneLogic for GameSceneLogic {
 
         for t in target {
             scene.del_sprite(t);
-            self.total_dirty_floor -=1;
+            self.total_dirty_floor -= 1;
             self.total_cleaned_floor += 1;
         }
         if self.total_dirty_floor > self.max_dirty_floor {

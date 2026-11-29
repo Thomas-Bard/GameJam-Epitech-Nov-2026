@@ -103,7 +103,9 @@ impl Game {
         }.clone();
         _ = { for (scene_name, scene_id) in self.scenes.iter().clone() { if String::from_utf8(scene_name.clone().into_bytes()).unwrap() == String::from("menu") { let mut game_id: Option<usize> = None; for (other_name, other_id) in self.scenes.iter().clone() { if other_name == &String::from("game") { game_id = Some(other_id.clone()); } } self.engine.new_scene(Box::from(MenuSceneLogic { game_id: game_id.unwrap() }), Some(scene_id.clone()).unwrap()); } } }.clone();
         _ = { for (scene_name, scene_id) in self.scenes.iter().clone() { if String::from_utf8(scene_name.clone().into_bytes()).unwrap() == String::from("game") { let mut menu_id: Option<usize> = None; for (other_name, other_id) in self.scenes.iter().clone() { if other_name == &String::from("menu") { menu_id = Some(other_id.clone()); } } self.engine.new_scene(Box::from(
-                GameSceneLogic { menu_id: menu_id.unwrap(), player1: (0, 0), player2: (0, 1), tex: self.textures.clone(), total_dirty_floor: 0, max_dirty_floor: 15, total_cleaned_floor: 0, }),
+                GameSceneLogic { menu_id: menu_id.unwrap(), player1: (0, 0), player2: (0, 1), tex: self.textures.clone(), total_dirty_floor: 0, max_dirty_floor: 15, total_cleaned_floor: 0,
+                freezed_robot_tick_left: (0, 0)
+                }),
         Some(scene_id.clone()).unwrap()); } } }.clone();
         _ = { for (scene_name, scene_id) in self.scenes.iter().clone() { if String::from_utf8(scene_name.clone().into_bytes()).unwrap() == String::from("gameover") { let mut game_id: Option<usize> = None; for (other_name, other_id) in self.scenes.iter().clone() { if other_name == &String::from("game") { game_id = Some(other_id.clone()); } } self.engine.new_scene(Box::from(GameOverSceneLogic { }), Some(scene_id.clone()).unwrap()); } } }.clone();
 
