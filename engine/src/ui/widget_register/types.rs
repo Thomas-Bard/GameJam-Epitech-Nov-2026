@@ -1,9 +1,17 @@
+use std::collections::HashMap;
+
 use macroquad::input::{MouseButton, is_mouse_button_pressed, mouse_position};
 
-use crate::ui::widgets::{traits::Widget, types::WidgetDescriptor};
+use crate::{
+    types::{
+        engine::Engine,
+        errors::engine::EngineErrors::{self, InexistantWidget},
+    },
+    ui::widgets::{traits::Widget, types::WidgetDescriptor},
+};
 
 pub(crate) struct WidgetRegister {
-    pub(crate) widgets: Vec<(WidgetDescriptor, Box<dyn Widget>)>,
+    pub(crate) widgets: HashMap<usize, (WidgetDescriptor, Box<dyn Widget>)>,
 }
 
 struct Rect {
@@ -46,12 +54,25 @@ fn widget_update(pair: &mut (WidgetDescriptor, Box<dyn Widget>)) {
 
 impl WidgetRegister {
     pub(crate) fn update(self: &mut Self) {
-        for i in 0..self.widgets.len() {
-            let a = self.widgets.get_mut(i);
-            match a {
-                None => continue,
-                Some(pair) => widget_update(pair),
-            }
+        for i in &mut self.widgets {
+            widget_update(i.1);
+        }
+    }
+
+    pub(crate) fn get_widget_by_id_mut(
+        self: &mut Self,
+        id: usize,
+    ) -> Result<&mut (WidgetDescriptor, Box<dyn Widget>), EngineErrors> {
+        match self.widgets.get_mut(&id) {
+            None => Err(InexistantWidget),
+            Some(pair) => Ok(pair),
+        }
+    }
+
+    pub(crate) fn render(self: &mut Self, engine: &Engine) {
+        for (_, pair) in &mut self.widgets {
+            pair.1.on_render();
+            pair.0.render_tex(engine);
         }
     }
 }
@@ -59,7 +80,7 @@ impl WidgetRegister {
 impl Default for WidgetRegister {
     fn default() -> Self {
         WidgetRegister {
-            widgets: Vec::default(),
+            widgets: HashMap::default(),
         }
     }
 }

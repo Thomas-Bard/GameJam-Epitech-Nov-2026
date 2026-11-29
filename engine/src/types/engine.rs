@@ -10,6 +10,7 @@ use std::path::Path;
 use macroquad::texture::{Image, Texture2D};
 
 use crate::traits::scene_logic::SceneLogic;
+use crate::types::errors::engine::EngineErrors::InexistantTexture;
 use crate::types::{errors::engine::EngineErrors, scene::Scene, texture_size::TextureSize};
 
 pub struct Engine {
@@ -124,6 +125,17 @@ impl Engine {
             keys.push(k);
         }
         keys
+    }
+
+    pub fn get_texture_by_id(
+        self: &Self,
+        tid: usize,
+    ) -> Result<&(Texture2D, TextureSize), EngineErrors> {
+        let tex = self.textures.get(tid);
+        match tex {
+            None => Err(InexistantTexture),
+            Some(t) => Ok(t),
+        }
     }
 
     pub(crate) fn render_scene(&self, scene: &Scene) {
