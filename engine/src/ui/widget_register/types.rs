@@ -4,7 +4,7 @@ use macroquad::input::{MouseButton, is_mouse_button_pressed, mouse_position};
 
 use crate::{
     types::{
-        engine::Engine,
+        assets::Assets,
         errors::engine::EngineErrors::{self, InexistantWidget},
     },
     ui::widgets::{traits::Widget, types::WidgetDescriptor},
@@ -69,10 +69,10 @@ impl WidgetRegister {
         }
     }
 
-    pub(crate) fn render(self: &mut Self, engine: &Engine) {
+    pub(crate) fn render(self: &mut Self, assets: &Assets) {
         for (_, pair) in &mut self.widgets {
             pair.1.on_render();
-            pair.0.render_tex(engine);
+            pair.0.render_tex(assets);
         }
     }
 }
