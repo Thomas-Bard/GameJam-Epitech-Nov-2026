@@ -26,7 +26,9 @@ impl SceneLogic for GameOverSceneLogic {
         scene: &mut engine::types::scene::Scene,
     ) -> engine::types::scene_update::SceneUpdateReturn {
         _ = scene;
-        draw_text("Game over", 8.0, 25.0, 50.0, WHITE);
+        if crate::init_game::SHOULD_EXIT.load(std::sync::atomic::Ordering::Relaxed) {
+            return engine::types::scene_update::SceneUpdateReturn::Quit;
+        }
         engine::types::scene_update::SceneUpdateReturn::Continue
     }
 }

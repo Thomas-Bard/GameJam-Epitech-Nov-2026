@@ -1,4 +1,9 @@
-use macroquad::{color::WHITE, math::Vec2, shapes::draw_rectangle_lines, text::draw_text};
+use macroquad::{
+    color::WHITE,
+    math::Vec2,
+    shapes::draw_rectangle_lines,
+    text::{draw_text, measure_text},
+};
 
 use crate::{types::scene::Scene, ui::widgets::traits::Widget};
 
@@ -51,10 +56,11 @@ impl Widget for WidgetButton {
             3.0,
             WHITE,
         );
+        let m = measure_text(&self.text, None, self.font_size as u16, 1.0);
         draw_text(
             &self.text,
-            self.position.x,
-            self.position.y,
+            self.position.x - m.width / 2.0,
+            self.position.y - m.height / 2.0 + m.offset_y,
             self.font_size,
             WHITE,
         );
