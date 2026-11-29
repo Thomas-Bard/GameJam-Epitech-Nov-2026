@@ -17,6 +17,22 @@ impl SceneLogic for MenuSceneLogic {
     }
 }
 
+pub(crate) struct GameOverSceneLogic {
+}
+
+impl SceneLogic for GameOverSceneLogic {
+    fn update_render(
+        self: &mut Self,
+        scene: &mut engine::types::scene::Scene,
+    ) -> engine::types::scene_update::SceneUpdateReturn {
+        _ = scene;
+        draw_text("Game over", 8.0, 25.0, 50.0, WHITE);
+        engine::types::scene_update::SceneUpdateReturn::Continue
+    }
+}
+
+
+
 pub(crate) struct GameSceneLogic {
     pub menu_id: usize,
     pub player1: (u8, u8),
@@ -39,7 +55,7 @@ impl SceneLogic for GameSceneLogic {
         scene: &mut engine::types::scene::Scene,
     ) -> engine::types::scene_update::SceneUpdateReturn {
         _ = scene;
-if (rand::rand() as u8 % 100) > (85.0 - (self.total_cleaned_floor as f32) / 4.0) as u8 {
+        if (rand::rand() as u8 % 100) > (85.0 - (self.total_cleaned_floor as f32) / 4.0) as u8 {
                 let x_max: usize = 20;
                 let y_max: usize = 20;
                 let coord: TilemapCoord = TilemapCoord { x: rand::rand() as usize % x_max,
@@ -111,7 +127,7 @@ if (rand::rand() as u8 % 100) > (85.0 - (self.total_cleaned_floor as f32) / 4.0)
             self.total_cleaned_floor += 1;
         }
         if self.total_dirty_floor > self.max_dirty_floor {
-            return engine::types::scene_update::SceneUpdateReturn::Switch(self.menu_id)
+            return engine::types::scene_update::SceneUpdateReturn::Switch(2)
         }
         engine::types::scene_update::SceneUpdateReturn::Continue
     }

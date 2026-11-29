@@ -4,6 +4,10 @@ use macroquad::texture::{Image, Texture2D};
 use std::collections::HashMap;
 use std::path::Path;
 use std::time::UNIX_EPOCH;
+use std::boxed::Box;
+use std::collections::VecDeque;
+use std::path::Path;
+use macroquad::texture::{Image, Texture2D};
 
 use crate::traits::scene_logic::SceneLogic;
 use crate::types::{errors::engine::EngineErrors, scene::Scene, texture_size::TextureSize};
@@ -157,6 +161,22 @@ impl Engine {
             scene.code_block.render();
         }
     }
+
+    pub fn new_scene(&mut self) -> void {
+        self.scenes.push_back(Box::new(scene::Scene::new()));
+        scenes
+    }
+
+    pub fn load_texture(&mut self, path: &Path) -> usize {
+        let img: Image = Image::from_file_with_format(path.display().to_string().as_bytes(), 
+                Some(macroquad::prelude::ImageFormat::Png)).unwrap();
+        self.textures.push(Texture2D::from_image(&img));
+        self.textures.len() - 1
+    }
+}
+
+impl Default for Engine {
+    fn default() -> Self {Self::new()}
 }
 
 impl Default for Engine {
