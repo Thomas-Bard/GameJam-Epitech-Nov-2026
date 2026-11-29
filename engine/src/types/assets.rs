@@ -1,3 +1,6 @@
+use std::collections::HashMap;
+
+use macroquad::audio::Sound;
 use macroquad::texture::Texture2D;
 
 use crate::types::errors::engine::EngineErrors::{self, InexistantTexture};
@@ -6,6 +9,7 @@ use crate::types::texture_size::TextureSize;
 #[derive(Default)]
 pub struct Assets {
     pub textures: Vec<(Texture2D, TextureSize)>,
+    pub sounds: HashMap<usize, Sound>,
 }
 
 impl Assets {

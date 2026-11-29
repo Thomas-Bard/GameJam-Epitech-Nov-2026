@@ -1,3 +1,4 @@
+use macroquad::audio::{self, PlaySoundParams};
 use macroquad::prelude::*;
 use macroquad::texture::FilterMode::Nearest;
 use macroquad::texture::{Image, Texture2D};
@@ -35,13 +36,47 @@ impl Engine {
         }
     }
 
-    pub fn set_tick_limit(&mut self, tick_limit: f64) {
-        self.tick_limit = tick_limit;
+    pub async fn load_sound(&mut self, path: &Path, id: usize) -> bool {
+        let sound = macroquad::audio::load_sound(&path.to_string_lossy()).await;
+        match sound {
+            Err(_) => false,
+            Ok(sound) => {
+                self.assets.sounds.insert(id, sound);
+                true
+            }
+        }
     }
 
-    pub fn new_scene(&mut self, logic: Box<dyn SceneLogic>, id: usize) -> usize {
-        self.scenes.insert(id, (Scene::new(), logic));
-        id
+    pub fn play_sound(&self, sound_id: usize, looped: bool) -> bool {
+        let entry = self.assets.sounds.get(&sound_id);
+        match entry {
+            None => false,
+            Some(sound) => {
+                macroquad::audio::play_sound(
+                    sound,
+                    PlaySoundParams {
+                        looped,
+                        volume: 1.0,
+                    },
+                );
+                true
+            }
+        }
+    }
+
+    pub fn stop_sound(&self, sound_id: usize) -> bool {
+        let entry = self.assets.sounds.get(&sound_id);
+        match entry {
+            None => false,
+            Some(sound) => {
+                macroquad::audio::stop_sound(sound);
+                true
+            }
+        }
+    }
+
+    pub fn set_tick_limit(&mut self, tick_limit: f64) {
+        self.tick_limit = tick_limit;
     }
 
     pub fn new_scene(&mut self, logic: Box<dyn SceneLogic>, id: usize) -> usize {
@@ -107,14 +142,13 @@ impl Engine {
             None => false,
             Some(id) => {
                 if do_update {
-                    return self.update_scene(id,true);
+                    return self.update_scene(id, true);
                 }
                 match self.scenes.get_mut(&id) {
                     None => return false,
-                    Some(s) => {
-                        render_scene(&self.assets, &mut s.0)},
+                    Some(s) => render_scene(&self.assets, &mut s.0),
                 }
-                return self.update_scene(id,false);
+                return self.update_scene(id, false);
             }
         }
     }
@@ -136,7 +170,9 @@ impl Engine {
 }
 
 impl Default for Engine {
-    fn default() -> Self {Self::new()}
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 pub(crate) fn render_scene(assets: &Assets, scene: &mut Scene) {
