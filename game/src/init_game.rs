@@ -1,7 +1,8 @@
 use std::path::Path;
 
 use crate::{
-    game::Game, logic_game::{GameOverSceneLogic, GameSceneLogic, MenuSceneLogic},
+    game::Game,
+    logic_game::{GameOverSceneLogic, GameSceneLogic, MenuSceneLogic},
 };
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -9,7 +10,11 @@ use engine::{
     types::{coords::TilemapCoord, texture_size::TextureSize},
     ui::builtins::{button::WidgetButton, label::WidgetLabel},
 };
-use macroquad::{math::Vec2, prelude::rand, window::{screen_height, screen_width}};
+use macroquad::{
+    math::Vec2,
+    prelude::rand,
+    window::{screen_height, screen_width},
+};
 
 pub static SHOULD_EXIT: AtomicBool = AtomicBool::new(false);
 
@@ -29,7 +34,6 @@ impl Game {
                 },
             ),
         );
-        self.engine.load_sound(Path::new("./sound/game_music.flac"), 0);
         self.textures.insert(
             "epitech".into(),
             self.engine.load_texture(
@@ -46,8 +50,8 @@ impl Game {
             self.engine.load_texture(
                 Path::new("./assets/gameover.png"),
                 TextureSize {
-                    width: 24,
-                    height: 24,
+                    width: 480,
+                    height: 480,
                 },
             ),
         );
@@ -114,7 +118,7 @@ impl Game {
 
     #[rustfmt::skip]
     pub fn create_scenes(&mut self) {
-        _ = { self.scenes.insert("menu".into(), self.scenes.len()); 
+        _ = { self.scenes.insert("menu".into(), self.scenes.len());
               self.scenes.insert("game".into(), self.scenes.len());
               self.scenes.insert("gameover".into(), self.scenes.len());
               self.scenes.get("menu").unwrap().clone();

@@ -18,8 +18,16 @@ async fn main() {
     _ = include_bytes!("../../assets/very_important.png");
     let mut game: Game = Game::new();
     game.init();
+    if !game
+        .engine
+        .load_sound(Path::new("./sound/game_music.ogg"), 0)
+        .await
+    {
+        eprintln!("Cannot load sound");
+    }
+    game.engine.play_sound(0, true);
     game.gloop().await;
-  //while engine.engine_loop().await {
- //    next_frame().await;
- //}
+    //while engine.engine_loop().await {
+    //    next_frame().await;
+    //}
 }

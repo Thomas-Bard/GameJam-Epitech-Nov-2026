@@ -5,4 +5,4 @@ edition = "2024"
 
 [dependencies]
 engine = { path = "../engine" }
-macroquad = "0.4.16"
+macroquad = { version = "0.4.16", features = ["audio"] }
