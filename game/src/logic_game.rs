@@ -82,6 +82,15 @@ impl SceneLogic for GameSceneLogic {
             self.total_dirty_floor+=1;
         }
 
+        if (rand::rand() as u8 % 100) > 99 {
+            let x_max: usize = 20;
+            let y_max: usize = 20;
+            let coord: TilemapCoord = TilemapCoord { x: rand::rand() as usize % x_max,
+            y: rand::rand() as usize % y_max };
+            scene.new_sprite(coord, self.tex.get("epitech").unwrap().clone());
+        }
+
+
         for x in get_keys_down() {
             match x {
                 KeyCode::D => {
@@ -137,11 +146,22 @@ impl SceneLogic for GameSceneLogic {
         let robot_2 = scene.get_sprite_coord(TilemapCoord::from_tuple(self.player2)).unwrap();
 
         let mut target: Vec<TilemapCoord> = Vec::new();
+        let mut target_spe: Vec<TilemapCoord> = Vec::new();
 
         for sp in scene.get_ref_sprite() {
             if sp == robot_1 {continue};
             if sp == robot_2 {continue};
             if sp.collide_with(robot_1) || sp.collide_with(robot_2) {
+                if &sp.texture_id() == self.tex.get("epitech").unwrap() { 
+                    for sp in scene.get_ref_sprite() {
+                        if sp == robot_1 {continue};
+                        if sp == robot_2 {continue};
+                        if rand::rand() as usize % 100 > 50 {
+                            target_spe.push(sp.coord());
+                        }
+                    }
+
+                }
                 if &sp.texture_id() == self.tex.get("banana").unwrap() {
                     if sp.collide_with(robot_1) {
                         self.freezed_robot_tick_left.0 = 5;
@@ -153,6 +173,10 @@ impl SceneLogic for GameSceneLogic {
                 target.push(sp.coord());
                 continue;
             }
+        }
+
+        for t in target_spe {
+            scene.del_sprite(t);
         }
 
         for t in target {

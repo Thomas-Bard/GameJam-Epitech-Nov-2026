@@ -202,7 +202,7 @@ pub(crate) fn render_scene(assets: &Assets, scene: &mut Scene) {
             sprite.coord.y as f32 * tex.1.height as f32 * 2.0,
             WHITE,
             DrawTextureParams {
-                dest_size: Some(vec2(24.0 * 2.0, 24.0 * 2.0)),
+                dest_size: Some(vec2(tex.1.width as f32 * 2.0, tex.1.height as f32 * 2.0)),
                 ..Default::default()
             },
         );

@@ -29,11 +29,11 @@ impl Game {
                 },
             ),
         );
-
+        self.engine.load_sound(Path::new("./sound/game_music.flac"), 0);
         self.textures.insert(
-            "banana".into(),
+            "epitech".into(),
             self.engine.load_texture(
-                Path::new("./assets/banana.png"),
+                Path::new("./assets/epitech.png"),
                 TextureSize {
                     width: 24,
                     height: 24,
@@ -41,7 +41,27 @@ impl Game {
             ),
         );
 
+        self.textures.insert(
+            "gameover".into(),
+            self.engine.load_texture(
+                Path::new("./assets/gameover.png"),
+                TextureSize {
+                    width: 24,
+                    height: 24,
+                },
+            ),
+        );
 
+        self.textures.insert(
+            "banana".into(),
+            self.engine.load_texture(
+                Path::new("./assets/banana.png"),
+                TextureSize {
+                    width: 480,
+                    height: 480,
+                },
+            ),
+        );
 
         /*let lidar_tid = engine.load_texture(
             Path::new("./assets/lidar_straight1.png"),
@@ -103,7 +123,7 @@ impl Game {
         }.clone();
         _ = { for (scene_name, scene_id) in self.scenes.iter().clone() { if String::from_utf8(scene_name.clone().into_bytes()).unwrap() == String::from("menu") { let mut game_id: Option<usize> = None; for (other_name, other_id) in self.scenes.iter().clone() { if other_name == &String::from("game") { game_id = Some(other_id.clone()); } } self.engine.new_scene(Box::from(MenuSceneLogic { game_id: game_id.unwrap() }), Some(scene_id.clone()).unwrap()); } } }.clone();
         _ = { for (scene_name, scene_id) in self.scenes.iter().clone() { if String::from_utf8(scene_name.clone().into_bytes()).unwrap() == String::from("game") { let mut menu_id: Option<usize> = None; for (other_name, other_id) in self.scenes.iter().clone() { if other_name == &String::from("menu") { menu_id = Some(other_id.clone()); } } self.engine.new_scene(Box::from(
-                GameSceneLogic { menu_id: menu_id.unwrap(), player1: (0, 0), player2: (0, 1), tex: self.textures.clone(), total_dirty_floor: 0, max_dirty_floor: 15, total_cleaned_floor: 0,
+                GameSceneLogic { menu_id: menu_id.unwrap(), player1: (0, 0), player2: (0, 1), tex: self.textures.clone(), total_dirty_floor: 1, max_dirty_floor: 15, total_cleaned_floor: 0,
                 freezed_robot_tick_left: (0, 0)
                 }),
         Some(scene_id.clone()).unwrap()); } } }.clone();
@@ -120,6 +140,9 @@ impl Game {
         self.engine.get_scene(self.scenes.get("game").unwrap().clone()).unwrap().new_sprite(TilemapCoord { x: 0, y: 0}, self.textures.get("robot").unwrap().clone());
         self.engine.get_scene(self.scenes.get("game").unwrap().clone()).unwrap().new_sprite(TilemapCoord { x: 0, y: 1}, self.textures.get("robot").unwrap().clone());
 
+
+        self.engine.get_scene(self.scenes.get("gameover").unwrap().clone()).unwrap().new_sprite(TilemapCoord { x: 0, y: 0}, self.textures.get("gameover").unwrap().clone());
+
                 let x_max: usize = 20;
                 let y_max: usize = 20;
                 let coord: TilemapCoord = TilemapCoord { x: rand::rand() as usize % x_max,
@@ -130,5 +153,6 @@ impl Game {
         self.engine.set_scene(
             self.scenes.get("menu").unwrap().clone()
         );
+        self.engine.play_sound(0, true);
     }
 }
