@@ -1,11 +1,11 @@
 use crate::types::code_entry::CodeBlock;
 use crate::types::coords::TilemapCoord;
+use crate::types::errors::engine::EngineErrors;
 use crate::types::sprite::Sprite;
 use crate::types::tilemap::Tilemap;
 use crate::ui::widget_register::types::WidgetRegister;
 use crate::ui::widgets::traits::Widget;
 use crate::ui::widgets::types::WidgetDescriptor;
-use macroquad::miniquad::CursorIcon::Default;
 use macroquad::prelude::*;
 
 pub struct Scene {
@@ -35,10 +35,19 @@ impl Scene {
         wid_id: usize,
         widget: Box<dyn Widget>,
     ) {
-        self.widgets.widgets.push((
-            WidgetDescriptor::new(texture_id, position, container, wid_id),
-            widget,
-        ));
+        self.widgets.widgets.insert(
+            wid_id,
+            (
+                WidgetDescriptor {
+                    id: wid_id,
+                    position,
+                    container,
+                    texture_id,
+                    last_hovered: false,
+                },
+                widget,
+            ),
+        );
     }
 
     pub fn create_codeblock(&mut self, x: usize, y: usize) {
@@ -70,5 +79,15 @@ impl Scene {
 
     pub fn new_sprite(self: &mut Self, coords: TilemapCoord, tid: usize) {
         self.sprites.push(Sprite::new(tid, coords));
+    }
+
+    pub fn get_widget_mut(
+        self: &mut Self,
+        id: usize,
+    ) -> Result<&mut Box<dyn Widget>, EngineErrors> {
+        match self.widgets.get_widget_by_id_mut(id) {
+            Err(e) => Err(e),
+            Ok(p) => Ok(&mut p.1),
+        }
     }
 }
