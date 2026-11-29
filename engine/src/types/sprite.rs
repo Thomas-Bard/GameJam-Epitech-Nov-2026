@@ -12,4 +12,32 @@ impl Sprite {
             coord: coords,
         }
     }
+
+    pub fn add_x(&mut self, value: usize) {
+        if self.coord.x.checked_add(value).is_none() {
+            return;
+        }
+        self.coord.x += value;
+    }
+
+    pub fn sub_x(&mut self, value: usize) {
+        if value > self.coord.x {
+            return;
+        }
+        self.coord.x -= value;
+    }
+
+    pub fn add_y(&mut self, value: usize) {
+        if self.coord.y.checked_add(value).is_none() {
+            return;
+        }
+        self.coord.y += value;
+    }
+
+    pub fn sub_y(&mut self, value: usize) {
+        if value > self.coord.y {
+            return;
+        }
+        self.coord.y -= value;
+    }
 }

@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use engine::types::engine::Engine;
+use macroquad::prelude::*;
 
 pub struct Game {
     pub(crate) engine: Engine,
@@ -20,5 +21,11 @@ impl Game {
     pub fn init(&mut self) {
         self.load_textures();
         self.create_scenes();
+    }
+
+    pub async fn gloop(&mut self) {
+        while self.engine.engine_loop().await {
+            next_frame().await;
+        }
     }
 }

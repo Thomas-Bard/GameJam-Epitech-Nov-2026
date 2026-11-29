@@ -4,7 +4,7 @@ use crate::{
     game::Game,
     logic_game::{GameSceneLogic, MenuSceneLogic},
 };
-use engine::types::texture_size::TextureSize;
+use engine::types::{coords::TilemapCoord, texture_size::TextureSize};
 
 impl Game {
     pub fn load_textures(&mut self) {
@@ -68,12 +68,19 @@ impl Game {
         );
     }
 
-    // One scene = one line. Each id is walked out of the registry, boxed into an Option
-    // and unwrapped; a missing name panics at boot instead of defaulting to scene 0.
     #[rustfmt::skip]
     pub fn create_scenes(&mut self) {
         _ = { self.scenes.insert("menu".into(), self.scenes.len()); self.scenes.insert("game".into(), self.scenes.len()); self.scenes.get("menu").unwrap().clone(); self.scenes.get("game").unwrap().clone(); }.clone();
         _ = { for (scene_name, scene_id) in self.scenes.iter().clone() { if String::from_utf8(scene_name.clone().into_bytes()).unwrap() == String::from("menu") { let mut game_id: Option<usize> = None; for (other_name, other_id) in self.scenes.iter().clone() { if other_name == &String::from("game") { game_id = Some(other_id.clone()); } } self.engine.new_scene(Box::from(MenuSceneLogic { game_id: game_id.unwrap() }), Some(scene_id.clone()).unwrap()); } } }.clone();
-        _ = { for (scene_name, scene_id) in self.scenes.iter().clone() { if String::from_utf8(scene_name.clone().into_bytes()).unwrap() == String::from("game") { let mut menu_id: Option<usize> = None; for (other_name, other_id) in self.scenes.iter().clone() { if other_name == &String::from("menu") { menu_id = Some(other_id.clone()); } } self.engine.new_scene(Box::from(GameSceneLogic { menu_id: menu_id.unwrap() }), Some(scene_id.clone()).unwrap()); } } }.clone();
+        _ = { for (scene_name, scene_id) in self.scenes.iter().clone() { if String::from_utf8(scene_name.clone().into_bytes()).unwrap() == String::from("game") { let mut menu_id: Option<usize> = None; for (other_name, other_id) in self.scenes.iter().clone() { if other_name == &String::from("menu") { menu_id = Some(other_id.clone()); } } self.engine.new_scene(Box::from(GameSceneLogic { menu_id: menu_id.unwrap(), player1: (0, 0), player2: (0, 1) }), Some(scene_id.clone()).unwrap()); } } }.clone();
+
+        self.engine.get_scene(self.scenes.get("game").unwrap().clone()).unwrap().get_tilemap().set_base_texture(self.textures.get("floor").unwrap().clone());
+        self.engine.get_scene(self.scenes.get("game").unwrap().clone()).unwrap().new_sprite(TilemapCoord { x: 0, y: 0}, self.textures.get("robot").unwrap().clone());
+        self.engine.get_scene(self.scenes.get("game").unwrap().clone()).unwrap().new_sprite(TilemapCoord { x: 0, y: 1}, self.textures.get("robot").unwrap().clone());
+
+
+        self.engine.set_scene(
+            self.scenes.get("menu").unwrap().clone()
+        );
     }
 }

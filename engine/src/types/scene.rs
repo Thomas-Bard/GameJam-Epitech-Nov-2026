@@ -47,6 +47,10 @@ impl Scene {
         &self.sprites
     }
 
+    pub fn get_sprite(self: &mut Self) -> &mut Vec<Sprite> {
+        &mut self.sprites
+    }
+
     pub fn new_sprite(self: &mut Self, coords: TilemapCoord, tid: usize) {
         self.sprites.push(Sprite::new(tid, coords));
     }
