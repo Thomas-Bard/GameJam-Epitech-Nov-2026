@@ -142,13 +142,15 @@ impl Engine {
             None => false,
             Some(id) => {
                 if do_update {
-                    return self.update_scene(id, true);
+                    self.update_scene(id, true);
                 }
                 match self.scenes.get_mut(&id) {
                     None => return false,
-                    Some(s) => render_scene(&self.assets, &mut s.0),
+                    Some(s) => {
+                        render_scene(&self.assets, &mut s.0);
+                    }
                 }
-                return self.update_scene(id, false);
+                self.update_scene(id, false)
             }
         }
     }

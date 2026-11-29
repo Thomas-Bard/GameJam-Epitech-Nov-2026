@@ -30,6 +30,19 @@ impl Game {
             ),
         );
 
+        self.textures.insert(
+            "banana".into(),
+            self.engine.load_texture(
+                Path::new("./assets/banana.png"),
+                TextureSize {
+                    width: 24,
+                    height: 24,
+                },
+            ),
+        );
+
+
+
         /*let lidar_tid = engine.load_texture(
             Path::new("./assets/lidar_straight1.png"),
             TextureSize {

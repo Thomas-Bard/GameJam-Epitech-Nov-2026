@@ -43,6 +43,7 @@ pub(crate) struct GameSceneLogic {
     pub total_dirty_floor: usize,
     pub total_cleaned_floor: usize,
     pub max_dirty_floor: usize,
+    pub freezed_robot_tick_left: (usize, usize),
 }
 
 impl SceneLogic for GameSceneLogic {
@@ -58,13 +59,22 @@ impl SceneLogic for GameSceneLogic {
     ) -> engine::types::scene_update::SceneUpdateReturn {
         _ = scene;
         if (rand::rand() as u8 % 100) > (85.0 - (self.total_cleaned_floor as f32) / 4.0) as u8 {
-                let x_max: usize = 20;
-                let y_max: usize = 20;
-                let coord: TilemapCoord = TilemapCoord { x: rand::rand() as usize % x_max,
-                y: rand::rand() as usize % y_max };
-                scene.new_sprite(coord, self.tex.get("floor_dirty_3").unwrap().clone());
-                self.total_dirty_floor+=1;
-            }
+            let x_max: usize = 20;
+            let y_max: usize = 20;
+            let coord: TilemapCoord = TilemapCoord { x: rand::rand() as usize % x_max,
+            y: rand::rand() as usize % y_max };
+            scene.new_sprite(coord, self.tex.get("floor_dirty_3").unwrap().clone());
+            self.total_dirty_floor+=1;
+        }
+
+        if (rand::rand() as u8 % 100) > 95 {
+            let x_max: usize = 20;
+            let y_max: usize = 20;
+            let coord: TilemapCoord = TilemapCoord { x: rand::rand() as usize % x_max,
+            y: rand::rand() as usize % y_max };
+            scene.new_sprite(coord, self.tex.get("banana").unwrap().clone());
+            self.total_dirty_floor+=1;
+        }
         for x in get_keys_down() {
             
             match x {
