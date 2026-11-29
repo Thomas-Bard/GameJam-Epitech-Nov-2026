@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use engine::{traits::scene_logic::SceneLogic, types::{coords::TilemapCoord, scene_update::SceneUpdateReturn::Continue, sprite::Sprite}};
+use engine::{traits::scene_logic::SceneLogic, types::{coords::TilemapCoord, scene_update::SceneUpdateReturn::Continue}};
 use macroquad::{input::KeyCode::Escape, prelude::*};
 
 pub(crate) struct MenuSceneLogic {
@@ -48,7 +48,7 @@ pub(crate) struct GameSceneLogic {
 
 impl SceneLogic for GameSceneLogic {
 
-    fn update_render(self: &mut Self, scene: &mut engine::types::scene::Scene) -> engine::types::scene_update::SceneUpdateReturn {
+    fn update_render(self: &mut Self, _scene: &mut engine::types::scene::Scene) -> engine::types::scene_update::SceneUpdateReturn {
         draw_text(format!("score: {:>5}/{}", self.total_dirty_floor, self.max_dirty_floor), 8.0, 25.0, 50.0, WHITE);
         Continue
     }

@@ -2,13 +2,8 @@ mod game;
 mod init_game;
 mod logic_game;
 
-use std::{path::Path, thread::sleep, time::Duration};
+use std::path::Path;
 
-use engine::{
-    traits::scene_logic::SceneLogic,
-    types::{coords::TilemapCoord, engine::Engine, texture_size::TextureSize},
-};
-use macroquad::prelude::*;
 
 use crate::game::Game;
 pub(crate) mod language;
