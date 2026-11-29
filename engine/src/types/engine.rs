@@ -6,13 +6,13 @@ use std::path::Path;
 use std::time::UNIX_EPOCH;
 
 use crate::traits::scene_logic::SceneLogic;
-use crate::types::errors::engine::EngineErrors::InexistantTexture;
+use crate::types::assets::Assets;
 use crate::types::{errors::engine::EngineErrors, scene::Scene, texture_size::TextureSize};
 
 pub struct Engine {
     scenes: HashMap<usize, (Scene, Box<dyn SceneLogic>)>,
     enabled_scene: Option<usize>,
-    pub textures: Vec<(Texture2D, TextureSize)>,
+    pub assets: Assets,
 }
 
 impl Engine {
@@ -27,17 +27,17 @@ impl Engine {
         Self {
             scenes: HashMap::new(),
             enabled_scene: None,
-            textures: Vec::new(),
+            assets: Assets::default(),
         }
     }
 
     pub fn new_scene(&mut self, logic: Box<dyn SceneLogic>, id: usize) -> usize {
         self.scenes.insert(id, (Scene::new(), logic));
-        self.scenes.len() - 1
+        id
     }
 
     pub fn get_textures(&self) -> Vec<(Texture2D, TextureSize)> {
-        self.textures.clone()
+        self.assets.textures.clone()
     }
 
     pub fn get_scene(&mut self, id: usize) -> Result<&mut Scene, EngineErrors> {
@@ -54,10 +54,10 @@ impl Engine {
     pub fn load_texture(&mut self, path: &Path, texture_size: TextureSize) -> usize {
         let bytes = std::fs::read(path).expect("Failed to read texture file");
         let img = Image::from_file_with_format(&bytes, Some(ImageFormat::Png)).unwrap();
-        self.textures
-            .push((Texture2D::from_image(&img), texture_size.clone()));
-        self.textures[self.textures.len() - 1].0.set_filter(Nearest);
-        self.textures.len() - 1
+        let texture = Texture2D::from_image(&img);
+        texture.set_filter(Nearest);
+        self.assets.textures.push((texture, texture_size));
+        self.assets.textures.len() - 1
     }
 
     fn update_scene(&mut self, id: usize) -> bool {
@@ -81,12 +81,12 @@ impl Engine {
         match self.enabled_scene {
             None => false,
             Some(id) => {
-                let s = self.scenes.get(&id);
-                match s {
+                let ureturn = self.update_scene(id);
+                match self.scenes.get_mut(&id) {
                     None => return false,
-                    Some(s) => self.render_scene(&s.0),
+                    Some(s) => render_scene(&self.assets, &mut s.0),
                 }
-                self.update_scene(id)
+                ureturn
             }
         }
     }
@@ -103,48 +103,46 @@ impl Engine {
         self: &Self,
         tid: usize,
     ) -> Result<&(Texture2D, TextureSize), EngineErrors> {
-        let tex = self.textures.get(tid);
-        match tex {
-            None => Err(InexistantTexture),
-            Some(t) => Ok(t),
-        }
+        self.assets.get_texture_by_id(tid)
+    }
+}
+
+pub(crate) fn render_scene(assets: &Assets, scene: &mut Scene) {
+    let sprites = scene.get_ref_sprite();
+    let tilemap = scene.get_ref_tilemap();
+
+    for (coord, tile) in &tilemap.tiles {
+        let tex = &assets.textures[tile.texture_id];
+        draw_texture_ex(
+            &tex.0,
+            coord.x as f32 * tex.1.width as f32 * 2.0,
+            coord.y as f32 * tex.1.height as f32 * 2.0,
+            WHITE,
+            DrawTextureParams {
+                dest_size: Some(vec2(24.0 * 2.0, 24.0 * 2.0)),
+                ..Default::default()
+            },
+        );
+    }
+    for sprite in sprites {
+        let tex = &assets.textures[sprite.tex];
+        draw_texture_ex(
+            &tex.0,
+            sprite.coord.x as f32 * tex.1.width as f32 * 2.0,
+            sprite.coord.y as f32 * tex.1.height as f32 * 2.0,
+            WHITE,
+            DrawTextureParams {
+                dest_size: Some(vec2(24.0 * 2.0, 24.0 * 2.0)),
+                ..Default::default()
+            },
+        );
     }
 
-    pub(crate) fn render_scene(&self, scene: &Scene) {
-        let sprites = scene.get_ref_sprite();
-        let tilemap = scene.get_ref_tilemap();
-
-        for (coord, tile) in &tilemap.tiles {
-            let tex = &self.textures[tile.texture_id];
-            draw_texture_ex(
-                &tex.0,
-                coord.x as f32 * tex.1.width as f32 * 2.0,
-                coord.y as f32 * tex.1.height as f32 * 2.0,
-                WHITE,
-                DrawTextureParams {
-                    dest_size: Some(vec2(24.0 * 2.0, 24.0 * 2.0)),
-                    ..Default::default()
-                },
-            );
-        }
-        for sprite in sprites {
-            let tex = &self.textures[sprite.tex];
-            draw_texture_ex(
-                &tex.0,
-                sprite.coord.x as f32 * tex.1.width as f32 * 2.0,
-                sprite.coord.y as f32 * tex.1.height as f32 * 2.0,
-                WHITE,
-                DrawTextureParams {
-                    dest_size: Some(vec2(24.0 * 2.0, 24.0 * 2.0)),
-                    ..Default::default()
-                },
-            );
-        }
-
-        if scene.render_code {
-            scene.code_block.render();
-        }
+    if scene.render_code {
+        scene.code_block.render();
     }
+
+    scene.widgets.render(assets);
 }
 
 impl Default for Engine {

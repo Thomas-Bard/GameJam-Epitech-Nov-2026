@@ -1,3 +1,4 @@
+pub mod assets;
 pub mod code_entry;
 pub mod coords;
 pub mod eng_infos;

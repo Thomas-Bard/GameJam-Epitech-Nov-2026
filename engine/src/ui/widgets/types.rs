@@ -4,7 +4,7 @@ use macroquad::{
     texture::{DrawTextureParams, draw_texture_ex},
 };
 
-use crate::types::engine::Engine;
+use crate::types::assets::Assets;
 
 pub(crate) struct WidgetDescriptor {
     pub(crate) id: usize,
@@ -15,26 +15,11 @@ pub(crate) struct WidgetDescriptor {
 }
 
 impl WidgetDescriptor {
-    pub(crate) fn new(
-        tid: Option<usize>,
-        position: Vec2,
-        container: Vec2,
-        id: usize,
-    ) -> WidgetDescriptor {
-        WidgetDescriptor {
-            id,
-            texture_id: tid,
-            position,
-            container,
-            last_hovered: false,
-        }
-    }
-
-    pub(crate) fn render_tex(self: &Self, engine: &Engine) {
+    pub(crate) fn render_tex(self: &Self, assets: &Assets) {
         match self.texture_id {
             None => return,
             Some(id) => {
-                let tex = engine.get_texture_by_id(id);
+                let tex = assets.get_texture_by_id(id);
                 match tex {
                     Err(e) => {
                         eprintln!("Engine :: UI -- Error while rendering widget : {}", e);
@@ -50,11 +35,7 @@ impl WidgetDescriptor {
                                     x: t.1.width as f32,
                                     y: t.1.height as f32,
                                 }),
-                                source: None,
-                                rotation: 0.0,
-                                flip_x: false,
-                                flip_y: false,
-                                pivot: None,
+                                ..Default::default()
                             },
                         );
                     }
